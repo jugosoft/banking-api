@@ -1,5 +1,5 @@
 import { UserGroupInviteEntity } from '@entities';
-import { UserResponseDto } from './user-response.dto';
+import { UserResponseDto } from '@modules/users/dto/user-response.dto';
 
 export class InviteResponseDto {
     readonly id: number;

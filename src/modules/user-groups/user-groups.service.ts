@@ -2,13 +2,13 @@ import { Injectable, NotFoundException, ConflictException } from '@nestjs/common
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 
-import { UserEntity } from 'src/entities/user.entity';
-import { UserGroupEntity } from 'src/entities/deposit-user-group.entity';
-import { UserGroupInviteEntity } from 'src/entities/user-group-invite.entity';
-import { InviteUserInput } from '../../inputs/invite-user.input';
+import { UserEntity } from '@entities';
+import { UserGroupEntity } from '@entities';
+import { UserGroupInviteEntity } from '@entities';
+import { InviteUserInput } from './inputs/invite-user.input';
 
 @Injectable()
-export class UserGroupService {
+export class UserGroupsService {
     constructor(
         @InjectRepository(UserEntity)
         private readonly userRepository: Repository<UserEntity>,

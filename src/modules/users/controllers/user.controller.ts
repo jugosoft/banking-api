@@ -4,7 +4,7 @@ import { UserEntity } from '@entities';
 import { CreateUserInput } from '../inputs/create-user.input';
 import { UpdateUserInput } from '../inputs/update-user.input';
 import { UserService } from '../services/user/user.service';
-import { GetCurrentUserId } from 'src/common';
+import { GetCurrentUserId } from '@common/decorators';
 import { AtGuard } from '@common/guards';
 import { IApiResponse, IPaginatedResponse } from '@common/types';
 import { UserResponseDto } from '../dto/user-response.dto';

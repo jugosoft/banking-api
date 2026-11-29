@@ -1,19 +1,19 @@
 import { Injectable, NotFoundException, ConflictException, InternalServerErrorException, ForbiddenException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, MoreThanOrEqual, LessThanOrEqual, In } from 'typeorm';
-import { DepositEntity } from 'src/entities/deposit.entity';
+import { DepositEntity } from '@entities';
 import { ISaveDepositDto } from '../dto/deposit.dto';
 import { IDepositFilter } from '../models/deposit-filter.model';
 import { IPaging } from '../models/paging.model';
 import { SortOrder } from '../models/sort-order.model';
-import { UserGroupService } from '@modules/users/services/user-group/user-group.service';
+import { UserGroupsService } from '@modules/user-groups/user-groups.service';
 
 @Injectable()
 export class DepositService {
     public constructor(
         @InjectRepository(DepositEntity)
         private readonly depositRepository: Repository<DepositEntity>,
-        private readonly userGroupService: UserGroupService,
+        private readonly userGroupsService: UserGroupsService,
     ) { }
 
     public async getDepositList(
@@ -94,7 +94,7 @@ export class DepositService {
 
             const newDeposit = this.depositRepository.create({ ...deposit, userId });
             await this.depositRepository.save(newDeposit);
-            return this.getDeposit(newDeposit.id, newDeposit.userId);
+            return this.getDeposit(newDeposit.id as number, newDeposit.userId as number);
         } catch (error) {
             throw new InternalServerErrorException('Failed to save deposit: ' + error.message);
         }
@@ -115,14 +115,14 @@ export class DepositService {
     }
 
     public async getGroupOwner(groupId: number): Promise<any | null> {
-        return await this.userGroupService.getGroupOwner(groupId);
+        return await this.userGroupsService.getGroupOwner(groupId);
     }
 
     public async getGroupMemberUserIds(groupId: number): Promise<number[]> {
-        return await this.userGroupService.getGroupMemberUserIds(groupId);
+        return await this.userGroupsService.getGroupMemberUserIds(groupId);
     }
 
     public async getCurrentUserWithGroup(userId: number): Promise<any | null> {
-        return await this.userGroupService.getCurrentUserWithGroup(userId);
+        return await this.userGroupsService.getCurrentUserWithGroup(userId);
     }
 }

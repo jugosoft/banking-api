@@ -1,19 +1,19 @@
 import { Body, Controller, Get, HttpCode, HttpStatus, Param, Post, UseGuards } from '@nestjs/common';
 
-import { UserService } from '../services/user/user.service';
-import { UserGroupService } from '../services/user-group/user-group.service';
-import { InviteUserInput } from '../inputs/invite-user.input';
-import { GetCurrentUserId } from 'src/common';
+import { UserService } from '@modules/users/services/user/user.service';
+import { UserGroupsService } from './user-groups.service';
+import { InviteUserInput } from './inputs/invite-user.input';
+import { GetCurrentUserId } from '@common/decorators';
 import { AtGuard } from '@common/guards';
 import { IApiResponse } from '@common/types';
-import { UserResponseDto } from '../dto/user-response.dto';
-import { InviteResponseDto } from '../dto/invite-response.dto';
+import { UserResponseDto } from '@modules/users/dto/user-response.dto';
+import { InviteResponseDto } from './dto/invite-response.dto';
 
-@Controller('user-groups')
-export class UserGroupController {
+@Controller('users/groups')
+export class UserGroupsController {
     constructor(
         private readonly userService: UserService,
-        private readonly userGroupService: UserGroupService
+        private readonly userGroupsService: UserGroupsService
     ) { }
 
     @UseGuards(AtGuard)
@@ -23,7 +23,7 @@ export class UserGroupController {
         @Body() inviteInput: InviteUserInput,
         @GetCurrentUserId() userId: number
     ): Promise<IApiResponse<InviteResponseDto>> {
-        const invite = await this.userGroupService.inviteUser(inviteInput, userId);
+        const invite = await this.userGroupsService.inviteUser(inviteInput, userId);
         const inviteDto = InviteResponseDto.fromEntity(invite);
         return {
             success: true,
@@ -38,7 +38,7 @@ export class UserGroupController {
         @GetCurrentUserId() userId: number
     ): Promise<IApiResponse<InviteResponseDto[]>> {
         const currentUser = await this.userService.getOneUser(userId);
-        const invites = await this.userGroupService.getPendingInvitesByUsername(currentUser.username);
+        const invites = await this.userGroupsService.getPendingInvitesByUsername(currentUser.username);
         const inviteDtos = invites.map(invite => InviteResponseDto.fromEntity(invite));
         return {
             success: true,
@@ -53,7 +53,7 @@ export class UserGroupController {
         @Param('id') inviteId: number,
         @GetCurrentUserId() userId: number
     ): Promise<IApiResponse<UserResponseDto>> {
-        const group = await this.userGroupService.acceptInvite(inviteId, userId);
+        const group = await this.userGroupsService.acceptInvite(inviteId, userId);
         const currentUser = await this.userService.getOneUser(userId);
         const userDto = UserResponseDto.fromEntity(currentUser);
         return {

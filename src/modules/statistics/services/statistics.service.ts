@@ -69,12 +69,12 @@ export class StatisticsService {
     }
 
     public async getInvestStats(userId: number): Promise<number> {
-        const result = await this.investRepository
-            .createQueryBuilder('invest')
-            .select('COALESCE(SUM(s.amount), 0)', 'total')
-            .leftJoin('invest.snapshots', 's')
+        const result = await this.investSnapshotRepository
+            .createQueryBuilder('s')
+            .innerJoin('s.invest', 'invest')
             .where('invest.userId = :userId', { userId })
-            .groupBy('invest.id')
+            .andWhere('s.date = (SELECT MAX(s2.date) FROM invest_snapshot s2 WHERE s2."investId" = invest.id)')
+            .select('COALESCE(SUM(s.amount), 0)', 'total')
             .getRawOne();
 
         return Number(result?.total) || 0;
