@@ -18,9 +18,11 @@ export class InvestController {
     public async getInvestList(
         @Query('page') page: number = 0,
         @Query('size') size: number = 10,
-        @GetCurrentUserId() userId: number
+        @GetCurrentUserId() userId: number,
+        @Query('tagIds') tagIds?: string
     ): Promise<IApiResponse<IPaginatedResponse<InvestListItemResponseDto>>> {
-        const invests = await this.investService.getInvestList(page, size, userId);
+        const parsedTagIds = tagIds ? tagIds.split(',').map(id => parseInt(id, 10)).filter(id => !isNaN(id)) : undefined;
+        const invests = await this.investService.getInvestList(page, size, userId, parsedTagIds);
         const investDtos = invests.items.map(invest => InvestListItemResponseDto.fromEntity(invest));
         return {
             success: true,

@@ -3,4 +3,5 @@ export interface IDepositFilter {
     userId?: number;
     userIds?: number[];
     bankId?: number;
+    tagIds?: number[];
 }

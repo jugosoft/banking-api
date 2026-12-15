@@ -1,8 +1,9 @@
-import { Entity, Column, PrimaryGeneratedColumn, ManyToOne, JoinColumn, OneToMany, CreateDateColumn, Index } from 'typeorm';
+import { Entity, Column, PrimaryGeneratedColumn, ManyToOne, JoinColumn, OneToMany, CreateDateColumn, Index, ManyToMany, JoinTable } from 'typeorm';
 import { UserEntity } from './user.entity';
 import { BankEntity } from './bank.entity';
 import { DepositTypeEntity } from './deposit-type.entity';
 import { InvestSnapshotEntity } from './invest-snapshot.entity';
+import { TagEntity } from './tag.entity';
 
 @Entity('invest')
 export class InvestEntity {
@@ -49,4 +50,12 @@ export class InvestEntity {
 
     @OneToMany(() => InvestSnapshotEntity, snapshot => snapshot.invest)
     snapshots: InvestSnapshotEntity[];
+
+    @ManyToMany(() => TagEntity, tag => tag.invests, { cascade: true })
+    @JoinTable({
+        name: 'invest_tags_tag',
+        joinColumn: { name: 'investId', referencedColumnName: 'id' },
+        inverseJoinColumn: { name: 'tagId', referencedColumnName: 'id' },
+    })
+    tags: TagEntity[];
 }

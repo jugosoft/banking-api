@@ -1,5 +1,5 @@
 // src/modules/invest/dto/invest.dto.ts
-import { IsNotEmpty, IsNumber, IsString, IsOptional, IsBoolean } from 'class-validator';
+import { IsNotEmpty, IsNumber, IsString, IsOptional, IsBoolean, IsArray } from 'class-validator';
 
 export interface ISaveInvestDto {
     invest: InvestInput;
@@ -49,4 +49,9 @@ class InvestInput {
     @IsOptional()
     @IsString()
     snapshotDate?: string;
+
+    @IsOptional()
+    @IsArray()
+    @IsNumber({}, { each: true })
+    tagIds?: number[];
 }

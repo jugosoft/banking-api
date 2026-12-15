@@ -35,6 +35,7 @@ export class DepositController {
             userId,
             bankId: query.bankId,
             includeHistory: query.actual,
+            tagIds: query.tagIds,
         };
 
         // Если пользователь в группе — загружаем вклады всех участников
@@ -45,6 +46,7 @@ export class DepositController {
                 userIds: memberUserIds,
                 bankId: query.bankId,
                 includeHistory: query.actual,
+                tagIds: query.tagIds,
             };
 
             // Получаем владельца группы

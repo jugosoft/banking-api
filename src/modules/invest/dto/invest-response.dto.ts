@@ -1,6 +1,7 @@
 import { InvestEntity } from '@entities';
 import { BankResponseDto } from '@modules/reference/dto/bank-response.dto';
 import { DepositTypeResponseDto } from '@modules/reference/dto/deposit-type-response.dto';
+import { TagResponseDto } from '@modules/reference/dto/tag-response.dto';
 import { UserResponseDto } from '@modules/users/dto/user-response.dto';
 import { InvestSnapshotEntity } from '@entities';
 
@@ -28,6 +29,7 @@ export class InvestResponseDto {
     readonly user: UserResponseDto;
     readonly bank: BankResponseDto;
     readonly depositType: DepositTypeResponseDto;
+    readonly tags: TagResponseDto[];
     readonly history: InvestSnapshotResponseDto[];
 
     private constructor(
@@ -37,6 +39,7 @@ export class InvestResponseDto {
         user: UserResponseDto,
         bank: BankResponseDto,
         depositType: DepositTypeResponseDto,
+        tags: TagResponseDto[],
         history: InvestSnapshotResponseDto[]
     ) {
         this.id = id;
@@ -45,6 +48,7 @@ export class InvestResponseDto {
         this.user = user;
         this.bank = bank;
         this.depositType = depositType;
+        this.tags = tags;
         this.history = history;
     }
 
@@ -52,6 +56,7 @@ export class InvestResponseDto {
         const history = invest.snapshots?.map(snapshot =>
             InvestSnapshotResponseDto.fromEntity(snapshot)
         ) ?? [];
+        const tags = invest.tags?.map(tag => TagResponseDto.fromEntity(tag)) ?? [];
 
         return new InvestResponseDto(
             invest.id,
@@ -60,6 +65,7 @@ export class InvestResponseDto {
             UserResponseDto.fromEntity(invest.user!),
             BankResponseDto.fromEntity(invest.bank!),
             DepositTypeResponseDto.fromEntity(invest.depositType!),
+            tags,
             history
         );
     }

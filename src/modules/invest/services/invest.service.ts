@@ -1,7 +1,7 @@
 import { Injectable, NotFoundException, ConflictException, InternalServerErrorException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
-import { InvestEntity, InvestSnapshotEntity } from '@entities';
+import { Repository, In } from 'typeorm';
+import { InvestEntity, InvestSnapshotEntity, TagEntity } from '@entities';
 import { ISaveInvestDto } from '../dto/invest.dto';
 
 @Injectable()
@@ -11,22 +11,31 @@ export class InvestService {
         private readonly investRepository: Repository<InvestEntity>,
         @InjectRepository(InvestSnapshotEntity)
         private readonly investSnapshotRepository: Repository<InvestSnapshotEntity>,
+        @InjectRepository(TagEntity)
+        private readonly tagRepository: Repository<TagEntity>,
     ) { }
 
-    public async getInvestList(page: number = 0, limit: number = 10, userId: number): Promise<{ items: InvestEntity[], total: number }> {
+    public async getInvestList(page: number = 0, limit: number = 10, userId: number, tagIds?: number[]): Promise<{ items: InvestEntity[], total: number }> {
         const skip = page * limit;
+        const where: any = { userId };
+
+        // Фильтрация по тегам
+        if (tagIds && tagIds.length > 0) {
+            where.tags = { id: In(tagIds) };
+        }
+
         const [items, total] = await this.investRepository.findAndCount({
-            relations: ['bank', 'depositType', 'user'],
+            relations: ['bank', 'depositType', 'user', 'tags'],
             skip,
             take: limit,
-            where: { userId }
+            where
         });
         return { items, total };
     }
 
     public async getInvest(id: number, userId: number): Promise<InvestEntity> {
         const invest = await this.investRepository.findOne({
-            relations: ['bank', 'depositType', 'user', 'snapshots'],
+            relations: ['bank', 'depositType', 'user', 'snapshots', 'tags'],
             where: { id }
         });
 
@@ -50,6 +59,7 @@ export class InvestService {
     public async saveInvest({ invest }: ISaveInvestDto, userId: number): Promise<InvestEntity> {
         try {
             const snapshotDate = invest.snapshotDate ? new Date(invest.snapshotDate) : new Date();
+            const tagIds = invest.tagIds;
 
             // Проверяем, существует ли уже инвестиция с таким ID
             if (invest.id) {
@@ -66,7 +76,7 @@ export class InvestService {
                     });
 
                     // Обновляем существующую инвестицию
-                    await this.investRepository.save({
+                    const savedInvest = await this.investRepository.save({
                         id: existingInvest.id,
                         amount: invest.amount,
                         name: invest.name,
@@ -76,7 +86,19 @@ export class InvestService {
                         userId
                     });
 
-                    return this.getInvest(existingInvest.id, userId);
+                    // Обновляем теги
+                    if (tagIds !== undefined) {
+                        if (tagIds.length > 0) {
+                            const tags = await this.tagRepository.find({ where: { id: In(tagIds) } });
+                            savedInvest.tags = tags;
+                            await this.investRepository.save(savedInvest);
+                        } else {
+                            savedInvest.tags = [];
+                            await this.investRepository.save(savedInvest);
+                        }
+                    }
+
+                    return this.getInvest(savedInvest.id, userId);
                 }
             }
 
@@ -89,6 +111,13 @@ export class InvestService {
                 amount: invest.amount,
                 date: snapshotDate
             });
+
+            // Устанавливаем теги для новой инвестиции
+            if (tagIds && tagIds.length > 0) {
+                const tags = await this.tagRepository.find({ where: { id: In(tagIds) } });
+                newInvest.tags = tags;
+                await this.investRepository.save(newInvest);
+            }
 
             return this.getInvest(newInvest.id, newInvest.userId);
         } catch (error) {

@@ -9,13 +9,15 @@ import {
     UseGuards
 } from '@nestjs/common';
 
-import { DepositTypeEntity, BankEntity, DepositGroupEntity } from '@entities';
+import { DepositTypeEntity, BankEntity, DepositGroupEntity, TagEntity } from '@entities';
 import { ReferenceService } from './services/reference.service';
 import { IApiResponse } from '@common/types/api-response.type';
 import { IPaginatedResponse } from '@common/types/paginated-response.type';
 import { BankResponseDto } from './dto/bank-response.dto';
 import { DepositTypeResponseDto } from './dto/deposit-type-response.dto';
 import { DepositGroupResponseDto } from './dto/deposit-group-response.dto';
+import { TagResponseDto } from './dto/tag-response.dto';
+import { TagRequestDto } from './dto';
 import { ICreateDepositGroupDto } from './dto/create-deposit-group.dto';
 import { DepositTypeRequestDto } from './dto';
 import { AtGuard } from '@common/guards';
@@ -177,5 +179,66 @@ export class ReferenceController {
         return {
             success: true,
         }
+    }
+
+    // CRUD для tag
+    @Get('tag/list')
+    public async getTags(): Promise<IApiResponse<IPaginatedResponse<TagResponseDto>>> {
+        const tags = await this.referenceService.getTags();
+        const tagDtos = tags.map(TagResponseDto.fromEntity);
+        const paginatedResponse: IPaginatedResponse<TagResponseDto> = {
+            items: tagDtos,
+            total: tagDtos.length,
+            page: 1,
+            size: tagDtos.length,
+            hasMore: false,
+        };
+        return {
+            success: true,
+            data: paginatedResponse
+        };
+    }
+
+    @Get('tag/:id')
+    public async getTag(
+        @Param('id') id: string
+    ): Promise<IApiResponse<TagResponseDto>> {
+        const tag = await this.referenceService.getTag(id);
+        return {
+            success: true,
+            data: TagResponseDto.fromEntity(tag)
+        };
+    }
+
+    @Post('tag')
+    public async createTag(
+        @Body() body: TagRequestDto
+    ): Promise<IApiResponse<TagResponseDto>> {
+        const tag = await this.referenceService.createTag(body);
+        return {
+            success: true,
+            data: TagResponseDto.fromEntity(tag)
+        };
+    }
+
+    @Put('tag/:id')
+    public async updateTag(
+        @Param('id') id: string,
+        @Body() body: TagRequestDto
+    ): Promise<IApiResponse<TagResponseDto>> {
+        const tag = await this.referenceService.updateTag(id, body);
+        return {
+            success: true,
+            data: TagResponseDto.fromEntity(tag)
+        };
+    }
+
+    @Delete('tag/:id')
+    public async archiveTag(@Param('id') id: string): Promise<IApiResponse<boolean>> {
+        await this.referenceService.archiveTag(id);
+        return {
+            success: true,
+            data: true
+        };
     }
 }

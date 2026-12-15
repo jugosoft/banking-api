@@ -6,3 +6,6 @@ export * from './deposit-type-response.dto';
 
 export * from './deposit-group-request.dto';
 export * from './deposit-group-response.dto';
+
+export * from './tag-request.dto';
+export * from './tag-response.dto';

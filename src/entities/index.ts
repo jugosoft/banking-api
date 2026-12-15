@@ -8,3 +8,4 @@ export * from './invest.entity';
 export * from './invest-snapshot.entity';
 export * from './deposit-user-group.entity';
 export * from './user-group-invite.entity';
+export * from './tag.entity';

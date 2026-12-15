@@ -6,6 +6,7 @@ import {
     IsString,
     Min,
     Max,
+    IsArray,
 } from 'class-validator';
 import { Type } from 'class-transformer';
 
@@ -44,4 +45,9 @@ export class GetDepositListQueryDto {
     @Min(1)
     @Max(100)
     size?: number;
+
+    @IsOptional()
+    @IsArray()
+    @IsNumber({}, { each: true })
+    tagIds?: number[];
 }

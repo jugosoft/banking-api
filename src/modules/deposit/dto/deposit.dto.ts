@@ -1,5 +1,5 @@
 // src/modules/deposit/inputs/deposit.input.ts
-import { IsNotEmpty, IsNumber, IsString, IsOptional, IsBoolean } from 'class-validator';
+import { IsNotEmpty, IsNumber, IsString, IsOptional, IsBoolean, IsArray } from 'class-validator';
 
 export interface ISaveDepositDto {
     deposit: DepositInput;
@@ -49,4 +49,9 @@ class DepositInput {
     @IsOptional()
     @IsString()
     endDate?: string;
+
+    @IsOptional()
+    @IsArray()
+    @IsNumber({}, { each: true })
+    tagIds?: number[];
 }
