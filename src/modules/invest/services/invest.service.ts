@@ -58,7 +58,6 @@ export class InvestService {
 
     public async saveInvest({ invest }: ISaveInvestDto, userId: number): Promise<InvestEntity> {
         try {
-            const snapshotDate = invest.snapshotDate ? new Date(invest.snapshotDate) : new Date();
             const tagIds = invest.tagIds;
 
             // Проверяем, существует ли уже инвестиция с таким ID
@@ -68,11 +67,11 @@ export class InvestService {
                 });
 
                 if (existingInvest) {
-                    // Создаём снимок со СТАРЫМ значением перед обновлением
+                    // Создаём снимок с новым значением из DTO
                     await this.investSnapshotRepository.save({
                         investId: existingInvest.id,
-                        amount: existingInvest.amount,
-                        date: snapshotDate
+                        amount: invest.amount,
+                        date: new Date()
                     });
 
                     // Обновляем существующую инвестицию
@@ -109,7 +108,7 @@ export class InvestService {
             await this.investSnapshotRepository.save({
                 investId: newInvest.id,
                 amount: invest.amount,
-                date: snapshotDate
+                date: new Date()
             });
 
             // Устанавливаем теги для новой инвестиции
